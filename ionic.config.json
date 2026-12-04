@@ -1,0 +1,7 @@
+{
+  "name": "bookie",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
