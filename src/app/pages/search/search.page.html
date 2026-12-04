@@ -2,12 +2,80 @@
   <ion-toolbar>
     <ion-title>Search</ion-title>
   </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Title, author or ISBN"
+      [debounce]="400"
+      [value]="query()"
+      (ionInput)="onSearch($event)"
+    ></ion-searchbar>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Search</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  @switch (state().status) {
+    @case ('idle') {
+      <div class="empty-state">
+        <ion-icon name="search-outline"></ion-icon>
+        <h2>Find your next book</h2>
+        <p>Search millions of books from Open Library.</p>
+      </div>
+    }
+    @case ('loading') {
+      <ion-list>
+        @for (s of skeletons; track s) {
+          <ion-item>
+            <ion-thumbnail slot="start">
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </ion-thumbnail>
+            <ion-label>
+              <h3><ion-skeleton-text [animated]="true" style="width: 70%"></ion-skeleton-text></h3>
+              <p><ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text></p>
+            </ion-label>
+          </ion-item>
+        }
+      </ion-list>
+    }
+    @case ('error') {
+      <div class="empty-state">
+        <ion-icon name="cloud-offline-outline"></ion-icon>
+        <h2>Search failed</h2>
+        <p>Check your connection and try again.</p>
+        <ion-button (click)="retry()">
+          <ion-icon slot="start" name="refresh-outline"></ion-icon>
+          Retry
+        </ion-button>
+      </div>
+    }
+    @case ('done') {
+      @if (state().results.length === 0) {
+        <div class="empty-state">
+          <ion-icon name="search-outline"></ion-icon>
+          <h2>No books found</h2>
+          <p>Try a different title or author.</p>
+        </div>
+      } @else {
+        <ion-list>
+          @for (book of state().results; track book.id) {
+            <ion-item button (click)="openBook(book)" detail="false">
+              <ion-thumbnail slot="start" class="cover">
+                @if (coverUrl(book.coverId); as url) {
+                  <img [src]="url" alt="" loading="lazy" />
+                } @else {
+                  <img src="assets/cover-placeholder.svg" alt="" />
+                }
+              </ion-thumbnail>
+              <ion-label>
+                <h3>{{ book.title }}</h3>
+                <p>{{ book.authors.join(', ') || 'Unknown author' }}</p>
+                @if (book.year) {
+                  <p class="meta">{{ book.year }}</p>
+                }
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    }
+  }
 </ion-content>

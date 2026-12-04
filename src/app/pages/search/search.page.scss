@@ -1,0 +1,14 @@
+.cover {
+  --size: 64px;
+  width: 44px;
+  height: 64px;
+
+  img {
+    object-fit: cover;
+    border-radius: 4px;
+  }
+}
+
+.meta {
+  font-size: 0.8rem;
+}
