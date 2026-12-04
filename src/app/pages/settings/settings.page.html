@@ -10,4 +10,43 @@
       <ion-title size="large">Settings</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <ion-list inset>
+    <ion-list-header>Reading goal</ion-list-header>
+    <ion-item>
+      <ion-icon slot="start" name="flag-outline" aria-hidden="true"></ion-icon>
+      <ion-input
+        label="Books per year"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="365"
+        [value]="settings.yearlyGoal()"
+        (ionChange)="onGoalChange($event)"
+      ></ion-input>
+    </ion-item>
+    @if (goalError(); as error) {
+      <ion-item lines="none">
+        <ion-note color="danger">{{ error }}</ion-note>
+      </ion-item>
+    }
+  </ion-list>
+
+  <ion-list inset>
+    <ion-list-header>Appearance</ion-list-header>
+    <ion-item>
+      <ion-icon slot="start" name="moon-outline" aria-hidden="true"></ion-icon>
+      <ion-toggle [checked]="settings.darkMode()" (ionChange)="onDarkModeChange($event)"> Dark mode </ion-toggle>
+    </ion-item>
+  </ion-list>
+
+  <ion-list inset>
+    <ion-list-header>Data</ion-list-header>
+    <ion-item button detail="false" (click)="confirmClearCache()">
+      <ion-icon slot="start" name="trash-outline" color="danger" aria-hidden="true"></ion-icon>
+      <ion-label color="danger">Clear saved data</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <p class="version">Bookie 1.0</p>
 </ion-content>
