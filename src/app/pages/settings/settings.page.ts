@@ -14,11 +14,13 @@ import {
   IonTitle,
   IonToggle,
   IonToolbar,
+  NavController,
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { flagOutline, moonOutline, trashOutline } from 'ionicons/icons';
+import { flagOutline, logOutOutline, moonOutline, personCircleOutline, trashOutline } from 'ionicons/icons';
 
+import { AuthService } from '../../core/auth.service';
 import { CacheService } from '../../core/cache.service';
 import { SettingsService } from '../../core/settings.service';
 
@@ -44,14 +46,16 @@ import { SettingsService } from '../../core/settings.service';
 })
 export class SettingsPage {
   readonly settings = inject(SettingsService);
+  readonly auth = inject(AuthService);
   private readonly cache = inject(CacheService);
+  private readonly nav = inject(NavController);
   private readonly alerts = inject(AlertController);
   private readonly toasts = inject(ToastController);
 
   readonly goalError = signal<string | null>(null);
 
   constructor() {
-    addIcons({ flagOutline, moonOutline, trashOutline });
+    addIcons({ flagOutline, moonOutline, trashOutline, personCircleOutline, logOutOutline });
   }
 
   async onGoalChange(event: CustomEvent): Promise<void> {
@@ -79,6 +83,23 @@ export class SettingsPage {
       ],
     });
     await alert.present();
+  }
+
+  async confirmLogout(): Promise<void> {
+    const alert = await this.alerts.create({
+      header: 'Log out?',
+      message: 'Your library stays saved in your account.',
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        { text: 'Log out', role: 'destructive', handler: () => void this.logout() },
+      ],
+    });
+    await alert.present();
+  }
+
+  private async logout(): Promise<void> {
+    await this.auth.logout();
+    await this.nav.navigateRoot('/login');
   }
 
   private async clearCache(): Promise<void> {
