@@ -12,3 +12,20 @@
 .meta {
   font-size: 0.8rem;
 }
+
+.recent {
+  padding: 12px 12px 0;
+}
+
+.recent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 4px;
+
+  h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--ion-color-medium);
+  }
+}

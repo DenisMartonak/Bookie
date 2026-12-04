@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
   IonButton,
+  IonChip,
   IonContent,
   IonHeader,
   IonIcon,
@@ -16,10 +17,11 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { cloudOfflineOutline, refreshOutline, searchOutline } from 'ionicons/icons';
-import { Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
+import { cloudOfflineOutline, refreshOutline, searchOutline, timeOutline } from 'ionicons/icons';
+import { Subject, catchError, map, of, startWith, switchMap, tap } from 'rxjs';
 
 import { OpenLibraryService } from '../../services/open-library.service';
+import { SettingsService } from '../../services/settings.service';
 import type { SearchResult } from '../../models/book';
 import { coverUrl } from '../../models/book';
 
@@ -47,11 +49,13 @@ interface SearchState {
     IonSkeletonText,
     IonButton,
     IonIcon,
+    IonChip,
   ],
 })
 export class SearchPage {
   private readonly openLibrary = inject(OpenLibraryService);
   private readonly router = inject(Router);
+  readonly settings = inject(SettingsService);
 
   private readonly query$ = new Subject<string>();
 
@@ -61,7 +65,7 @@ export class SearchPage {
   readonly coverUrl = coverUrl;
 
   constructor() {
-    addIcons({ searchOutline, cloudOfflineOutline, refreshOutline });
+    addIcons({ searchOutline, cloudOfflineOutline, refreshOutline, timeOutline });
 
     this.query$
       .pipe(
@@ -70,6 +74,7 @@ export class SearchPage {
             return of<SearchState>({ status: 'idle', results: [] });
           }
           return this.openLibrary.search(q).pipe(
+            tap(() => void this.settings.addRecentSearch(q)),
             map((results): SearchState => ({ status: 'done', results })),
             catchError(() => of<SearchState>({ status: 'error', results: [] })),
             startWith<SearchState>({ status: 'loading', results: [] }),
@@ -84,6 +89,11 @@ export class SearchPage {
     const value = (event.detail?.value as string | null | undefined) ?? '';
     this.query.set(value);
     this.query$.next(value);
+  }
+
+  searchFor(query: string): void {
+    this.query.set(query);
+    this.query$.next(query);
   }
 
   retry(): void {
