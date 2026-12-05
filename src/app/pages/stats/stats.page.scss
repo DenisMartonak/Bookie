@@ -1,0 +1,67 @@
+.goal ion-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 24px;
+}
+
+.goal-count {
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--ion-text-color);
+  line-height: 1;
+
+  small {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--ion-color-medium);
+  }
+}
+
+.goal-label {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+}
+
+.goal-text {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.tiles {
+  padding: 0 10px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 8px;
+  border-radius: 12px;
+  background: var(--ion-color-step-50, #f4f4f7);
+  text-align: center;
+
+  ion-icon {
+    font-size: 1.4rem;
+  }
+
+  strong {
+    font-size: 1.5rem;
+  }
+
+  span {
+    font-size: 0.8rem;
+    color: var(--ion-color-medium);
+  }
+
+  &.small strong {
+    font-size: 1.2rem;
+  }
+}
+
+.cover {
+  width: 36px;
+  margin: 6px 14px 6px 0;
+}

@@ -21,6 +21,8 @@ import {
   IonList,
   IonNote,
   IonRange,
+  IonRefresher,
+  IonRefresherContent,
   IonSelect,
   IonSelectOption,
   IonSkeletonText,
@@ -77,6 +79,8 @@ const MAX_NOTE_LENGTH = 1000;
     IonIcon,
     IonNote,
     IonSkeletonText,
+    IonRefresher,
+    IonRefresherContent,
   ],
 })
 export class BookDetailPage {
@@ -127,12 +131,23 @@ export class BookDetailPage {
     effect(() => this.loadDescription(this.id()));
   }
 
-  loadDescription(id: string): void {
+  loadDescription(id: string, done?: () => void): void {
     this.description.set({ status: 'loading' });
     this.openLibrary.getWork(id).subscribe({
-      next: (work) => this.description.set({ status: 'done', text: work.description }),
-      error: () => this.description.set({ status: 'error' }),
+      next: (work) => {
+        this.description.set({ status: 'done', text: work.description });
+        done?.();
+      },
+      error: () => {
+        this.description.set({ status: 'error' });
+        done?.();
+      },
     });
+  }
+
+  refresh(event: CustomEvent): void {
+    const refresher = event.target as HTMLIonRefresherElement;
+    this.loadDescription(this.id(), () => void refresher.complete());
   }
 
   addToShelf(shelf: Shelf): void {

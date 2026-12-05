@@ -12,6 +12,8 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonRefresher,
+  IonRefresherContent,
   IonSearchbar,
   IonSkeletonText,
   IonThumbnail,
@@ -66,6 +68,8 @@ interface SearchState {
     IonButton,
     IonIcon,
     IonChip,
+    IonRefresher,
+    IonRefresherContent,
   ],
 })
 export class SearchPage {
@@ -82,6 +86,8 @@ export class SearchPage {
   readonly query = signal('');
   readonly state = signal<SearchState>({ status: 'idle', results: [] });
   readonly skeletons = [1, 2, 3, 4, 5];
+
+  private refresher: HTMLIonRefresherElement | null = null;
 
   constructor() {
     addIcons({ searchOutline, cloudOfflineOutline, refreshOutline, timeOutline, addCircleOutline, checkmarkCircle });
@@ -101,7 +107,13 @@ export class SearchPage {
         }),
         takeUntilDestroyed(inject(DestroyRef)),
       )
-      .subscribe((state) => this.state.set(state));
+      .subscribe((state) => {
+        this.state.set(state);
+        if (state.status !== 'loading') {
+          void this.refresher?.complete();
+          this.refresher = null;
+        }
+      });
 
     effect(() => {
       if (this.network.online()) {
@@ -124,6 +136,16 @@ export class SearchPage {
   searchFor(query: string): void {
     this.query.set(query);
     this.query$.next(query);
+  }
+
+  refresh(event: CustomEvent): void {
+    this.refresher = event.target as HTMLIonRefresherElement;
+    if (this.query().trim()) {
+      this.retry();
+    } else {
+      void this.refresher.complete();
+      this.refresher = null;
+    }
   }
 
   retry(): void {
