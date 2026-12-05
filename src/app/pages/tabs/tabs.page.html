@@ -9,6 +9,11 @@
     <ion-tab-button tab="library" href="/tabs/library">
       <ion-icon aria-hidden="true" name="library"></ion-icon>
       <ion-label>Library</ion-label>
+      @if (library.byShelf().reading.length > 0) {
+        <ion-badge color="primary" aria-label="books in progress">{{
+          library.byShelf().reading.length
+        }}</ion-badge>
+      }
     </ion-tab-button>
 
     <ion-tab-button tab="search" href="/tabs/search">

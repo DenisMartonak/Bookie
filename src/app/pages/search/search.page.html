@@ -13,6 +13,10 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
   @switch (state().status) {
     @case ('idle') {
       @if (settings.recentSearches().length > 0) {
