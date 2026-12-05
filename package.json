@@ -10,7 +10,8 @@
     "lint": "ng lint",
     "format": "prettier --write \"src/**/*.{ts,html,scss}\" \"*.{json,js,ts,md}\"",
     "format:check": "prettier --check \"src/**/*.{ts,html,scss}\" \"*.{json,js,ts,md}\"",
-    "check": "npm run lint && npm run format:check && npm run build"
+    "check": "npm run lint && npm run format:check && npm run build",
+    "icons": "capacitor-assets generate --android"
   },
   "private": true,
   "dependencies": {
@@ -20,6 +21,7 @@
     "@angular/forms": "22.3.0",
     "@angular/platform-browser": "22.3.0",
     "@angular/router": "22.3.0",
+    "@capacitor/android": "^9.1.0",
     "@capacitor/app": "9.0.2",
     "@capacitor/core": "9.1.0",
     "@capacitor/haptics": "9.0.0",
@@ -38,6 +40,7 @@
     "@angular/cli": "22.3.0",
     "@angular/compiler-cli": "22.3.0",
     "@angular/language-service": "22.3.0",
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "9.1.0",
     "@ionic/angular-toolkit": "^13.0.0",
     "@types/node": "^26.6.6",
