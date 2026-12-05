@@ -1,0 +1,47 @@
+.cover {
+  width: 48px;
+  margin: 8px 16px 8px 0;
+}
+
+ion-segment-button ion-badge {
+  margin-left: 4px;
+  vertical-align: middle;
+  font-size: 0.7rem;
+}
+
+ion-label h2 {
+  font-weight: 600;
+}
+
+ion-progress-bar {
+  margin: 8px 0 4px;
+  border-radius: 4px;
+  height: 6px;
+}
+
+.meta {
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stars ion-icon {
+  color: var(--ion-color-step-300, #ccc);
+  font-size: 0.85rem;
+
+  &.on {
+    color: var(--ion-color-warning);
+  }
+}
+
+.books app-book-cover {
+  animation: fade-in 0.25s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

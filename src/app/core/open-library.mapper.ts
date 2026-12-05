@@ -44,5 +44,10 @@ export function mapWork(json: unknown): WorkDetail {
     description = raw['value'];
   }
 
-  return { id, description };
+  return { id, description: description === null ? null : cleanDescription(description) || null };
+}
+
+function cleanDescription(text: string): string {
+  const [main] = text.split(/\n\s*-{5,}/);
+  return main.replace(/\[([^\]]+)\]\((?:[^()]|\([^)]*\))*\)/g, '$1').trim();
 }

@@ -1,12 +1,10 @@
 .cover {
-  --size: 64px;
   width: 44px;
-  height: 64px;
+  margin: 8px 16px 8px 0;
+}
 
-  img {
-    object-fit: cover;
-    border-radius: 4px;
-  }
+ion-thumbnail.cover {
+  height: 66px;
 }
 
 .meta {
