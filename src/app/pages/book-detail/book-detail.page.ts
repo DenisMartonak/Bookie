@@ -31,10 +31,11 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { addCircleOutline, star, starOutline, trashOutline } from 'ionicons/icons';
+import { addCircleOutline, cloudOfflineOutline, star, starOutline, trashOutline } from 'ionicons/icons';
 
 import { BookCoverComponent } from '../../components/book-cover/book-cover.component';
 import { LibraryService } from '../../core/library.service';
+import { NetworkService } from '../../core/network.service';
 import { OpenLibraryService } from '../../core/open-library.service';
 import { applyProgress, applyShelf, progressRatio } from '../../core/progress';
 import type { Book, SearchResult, Shelf } from '../../models/book';
@@ -80,6 +81,7 @@ const MAX_NOTE_LENGTH = 1000;
 })
 export class BookDetailPage {
   private readonly library = inject(LibraryService);
+  readonly network = inject(NetworkService);
   private readonly openLibrary = inject(OpenLibraryService);
   private readonly router = inject(Router);
   private readonly nav = inject(NavController);
@@ -121,7 +123,7 @@ export class BookDetailPage {
   readonly sortedNotes = computed(() => [...(this.book()?.notes ?? [])].sort((a, b) => b.createdAt - a.createdAt));
 
   constructor() {
-    addIcons({ star, starOutline, trashOutline, addCircleOutline });
+    addIcons({ star, starOutline, trashOutline, addCircleOutline, cloudOfflineOutline });
     effect(() => this.loadDescription(this.id()));
   }
 

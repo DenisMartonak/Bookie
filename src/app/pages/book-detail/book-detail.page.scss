@@ -101,3 +101,16 @@ ion-textarea {
 .remove {
   margin: 8px 16px 32px;
 }
+
+.offline-toolbar {
+  --min-height: 32px;
+}
+
+.offline-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}

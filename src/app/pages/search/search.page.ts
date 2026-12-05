@@ -1,4 +1,5 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
@@ -31,6 +32,7 @@ import { Subject, catchError, map, of, startWith, switchMap, tap } from 'rxjs';
 
 import { BookCoverComponent } from '../../components/book-cover/book-cover.component';
 import { LibraryService } from '../../core/library.service';
+import { NetworkService } from '../../core/network.service';
 import { OpenLibraryService } from '../../core/open-library.service';
 import { SettingsService } from '../../core/settings.service';
 import type { SearchResult, Shelf } from '../../models/book';
@@ -41,6 +43,7 @@ type SearchStatus = 'idle' | 'loading' | 'done' | 'error';
 interface SearchState {
   status: SearchStatus;
   results: SearchResult[];
+  cachedAt?: number | null;
 }
 
 @Component({
@@ -48,6 +51,7 @@ interface SearchState {
   templateUrl: 'search.page.html',
   styleUrls: ['search.page.scss'],
   imports: [
+    DatePipe,
     BookCoverComponent,
     IonHeader,
     IonToolbar,
@@ -69,6 +73,7 @@ export class SearchPage {
   private readonly router = inject(Router);
   readonly settings = inject(SettingsService);
   readonly library = inject(LibraryService);
+  readonly network = inject(NetworkService);
   private readonly actionSheets = inject(ActionSheetController);
   private readonly toasts = inject(ToastController);
 
@@ -89,7 +94,7 @@ export class SearchPage {
           }
           return this.openLibrary.search(q).pipe(
             tap(() => void this.settings.addRecentSearch(q)),
-            map((results): SearchState => ({ status: 'done', results })),
+            map(({ results, cachedAt }): SearchState => ({ status: 'done', results, cachedAt })),
             catchError(() => of<SearchState>({ status: 'error', results: [] })),
             startWith<SearchState>({ status: 'loading', results: [] }),
           );
@@ -97,6 +102,17 @@ export class SearchPage {
         takeUntilDestroyed(inject(DestroyRef)),
       )
       .subscribe((state) => this.state.set(state));
+
+    effect(() => {
+      if (this.network.online()) {
+        untracked(() => {
+          const { status, cachedAt } = this.state();
+          if (status === 'error' || (status === 'done' && cachedAt)) {
+            this.retry();
+          }
+        });
+      }
+    });
   }
 
   onSearch(event: CustomEvent): void {
