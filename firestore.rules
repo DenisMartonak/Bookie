@@ -1,0 +1,24 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/books/{bookId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidBook();
+    }
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isValidBook() {
+      let book = request.resource.data;
+      return book.title is string
+        && book.title.size() > 0
+        && book.shelf in ['want', 'reading', 'finished']
+        && book.currentPage is int
+        && book.currentPage >= 0
+        && (book.rating == null || (book.rating is int && book.rating >= 1 && book.rating <= 5));
+    }
+  }
+}

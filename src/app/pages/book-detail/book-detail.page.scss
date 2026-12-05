@@ -1,0 +1,103 @@
+.hero {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  align-items: flex-end;
+  background: linear-gradient(180deg, rgba(var(--ion-color-primary-rgb), 0.15), transparent);
+}
+
+.hero-cover {
+  width: 110px;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  border-radius: 6px;
+}
+
+ion-skeleton-text.hero-cover {
+  height: 165px;
+}
+
+.hero-text {
+  flex: 1;
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .authors {
+    margin: 0;
+    color: var(--ion-color-medium);
+  }
+
+  .meta {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+.progress {
+  margin-top: 8px;
+}
+
+.progress-header,
+.rating {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--ion-text-color);
+}
+
+.page-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.rating {
+  margin-top: 16px;
+
+  .stars {
+    display: flex;
+  }
+
+  ion-button {
+    --padding-start: 2px;
+    --padding-end: 2px;
+    margin: 0;
+  }
+}
+
+.add-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.description {
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+.notes {
+  margin-top: 12px;
+
+  .note-date {
+    font-size: 0.75rem;
+  }
+
+  h3 {
+    white-space: pre-line;
+  }
+}
+
+ion-textarea {
+  margin-bottom: 8px;
+}
+
+.remove {
+  margin: 8px 16px 32px;
+}

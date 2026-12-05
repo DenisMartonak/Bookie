@@ -8,6 +8,12 @@ export const SHELF_LABELS: Record<Shelf, string> = {
   finished: 'Finished',
 };
 
+export const SHELF_SHORT_LABELS: Record<Shelf, string> = {
+  want: 'To read',
+  reading: 'Reading',
+  finished: 'Finished',
+};
+
 export interface Note {
   text: string;
   createdAt: number;

@@ -2,6 +2,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
+  ActionSheetController,
   IonButton,
   IonChip,
   IonContent,
@@ -13,17 +14,27 @@ import {
   IonSearchbar,
   IonSkeletonText,
   IonThumbnail,
+  ToastController,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { cloudOfflineOutline, refreshOutline, searchOutline, timeOutline } from 'ionicons/icons';
+import {
+  addCircleOutline,
+  checkmarkCircle,
+  cloudOfflineOutline,
+  refreshOutline,
+  searchOutline,
+  timeOutline,
+} from 'ionicons/icons';
 import { Subject, catchError, map, of, startWith, switchMap, tap } from 'rxjs';
 
+import { BookCoverComponent } from '../../components/book-cover/book-cover.component';
+import { LibraryService } from '../../services/library.service';
 import { OpenLibraryService } from '../../services/open-library.service';
 import { SettingsService } from '../../services/settings.service';
-import type { SearchResult } from '../../models/book';
-import { coverUrl } from '../../models/book';
+import type { SearchResult, Shelf } from '../../models/book';
+import { SHELF_LABELS, SHELVES } from '../../models/book';
 
 type SearchStatus = 'idle' | 'loading' | 'done' | 'error';
 
@@ -37,6 +48,7 @@ interface SearchState {
   templateUrl: 'search.page.html',
   styleUrls: ['search.page.scss'],
   imports: [
+    BookCoverComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -56,16 +68,25 @@ export class SearchPage {
   private readonly openLibrary = inject(OpenLibraryService);
   private readonly router = inject(Router);
   readonly settings = inject(SettingsService);
+  readonly library = inject(LibraryService);
+  private readonly actionSheets = inject(ActionSheetController);
+  private readonly toasts = inject(ToastController);
 
   private readonly query$ = new Subject<string>();
 
   readonly query = signal('');
   readonly state = signal<SearchState>({ status: 'idle', results: [] });
   readonly skeletons = [1, 2, 3, 4, 5];
-  readonly coverUrl = coverUrl;
 
   constructor() {
-    addIcons({ searchOutline, cloudOfflineOutline, refreshOutline, timeOutline });
+    addIcons({
+      searchOutline,
+      cloudOfflineOutline,
+      refreshOutline,
+      timeOutline,
+      addCircleOutline,
+      checkmarkCircle,
+    });
 
     this.query$
       .pipe(
@@ -102,5 +123,28 @@ export class SearchPage {
 
   openBook(result: SearchResult): void {
     this.router.navigate(['/book', result.id], { state: { result } });
+  }
+
+  async addToLibrary(result: SearchResult, event: Event): Promise<void> {
+    event.stopPropagation();
+    const sheet = await this.actionSheets.create({
+      header: `Add "${result.title}" to…`,
+      buttons: [
+        ...SHELVES.map((shelf) => ({ text: SHELF_LABELS[shelf], data: shelf })),
+        { text: 'Cancel', role: 'cancel' },
+      ],
+    });
+    await sheet.present();
+    const { data, role } = await sheet.onDidDismiss();
+    if (role === 'cancel' || !SHELVES.includes(data)) {
+      return;
+    }
+    this.library.add(result, data);
+    const toast = await this.toasts.create({
+      message: `Added to ${SHELF_LABELS[data as Shelf]}`,
+      duration: 2000,
+      position: 'bottom',
+    });
+    await toast.present();
   }
 }

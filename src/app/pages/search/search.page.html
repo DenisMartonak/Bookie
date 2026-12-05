@@ -74,13 +74,7 @@
         <ion-list>
           @for (book of state().results; track book.id) {
             <ion-item button detail="false" (click)="openBook(book)">
-              <ion-thumbnail slot="start" class="cover">
-                <img
-                  [src]="coverUrl(book.coverId) ?? 'assets/cover-placeholder.svg'"
-                  alt=""
-                  loading="lazy"
-                />
-              </ion-thumbnail>
+              <app-book-cover slot="start" class="cover" [coverId]="book.coverId"></app-book-cover>
               <ion-label>
                 <h3>{{ book.title }}</h3>
                 <p>{{ book.authors.join(', ') || 'Unknown author' }}</p>
@@ -88,6 +82,23 @@
                   <p class="meta">{{ book.year }}</p>
                 }
               </ion-label>
+              @if (library.has(book.id)) {
+                <ion-icon
+                  slot="end"
+                  name="checkmark-circle"
+                  color="success"
+                  aria-label="In your library"
+                ></ion-icon>
+              } @else {
+                <ion-button
+                  slot="end"
+                  fill="clear"
+                  aria-label="Add to library"
+                  (click)="addToLibrary(book, $event)"
+                >
+                  <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+                </ion-button>
+              }
             </ion-item>
           }
         </ion-list>

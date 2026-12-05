@@ -1,7 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import {
   AlertController,
-  IonButton,
   IonContent,
   IonHeader,
   IonIcon,
@@ -46,7 +45,6 @@ import { SettingsService } from '../../services/settings.service';
     IonInput,
     IonToggle,
     IonNote,
-    IonButton,
     IonIcon,
   ],
 })

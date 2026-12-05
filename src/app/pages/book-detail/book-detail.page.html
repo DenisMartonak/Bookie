@@ -3,10 +3,220 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/library"></ion-back-button>
     </ion-buttons>
-    <ion-title>Book</ion-title>
+    <ion-title>{{ info()?.title ?? 'Book' }}</ion-title>
   </ion-toolbar>
 </ion-header>
+<ion-content>
+  @if (info(); as info) {
+    <section class="hero">
+      <app-book-cover
+        class="hero-cover"
+        size="L"
+        [coverId]="info.coverId"
+        [alt]="info.title"
+      ></app-book-cover>
+      <div class="hero-text">
+        <h1>{{ info.title }}</h1>
+        <p class="authors">{{ info.authors.join(', ') || 'Unknown author' }}</p>
+        @if (info.totalPages) {
+          <p class="meta">{{ info.totalPages }} pages</p>
+        }
+      </div>
+    </section>
+    @if (book(); as book) {
+      <ion-card>
+        <ion-card-content>
+          <ion-list lines="none">
+            <ion-item>
+              <ion-select
+                label="Shelf"
+                interface="popover"
+                [value]="book.shelf"
+                (ionChange)="onShelfChange($event)"
+              >
+                @for (s of shelves; track s) {
+                  <ion-select-option [value]="s">{{ labels[s] }}</ion-select-option>
+                }
+              </ion-select>
+            </ion-item>
+          </ion-list>
+          <div class="progress">
+            <div class="progress-header">
+              <strong>Progress</strong>
+              @if (progress() !== null) {
+                <span>{{ progress() | percent }}</span>
+              }
+            </div>
+            @if (book.totalPages) {
+              <ion-range
+                aria-label="Current page"
+                [min]="0"
+                [max]="book.totalPages"
+                [value]="book.currentPage"
+                [pin]="true"
+                (ionChange)="setPage($event.detail.value)"
+              ></ion-range>
+            }
+            <div class="page-inputs">
+              <ion-input
+                label="Current page"
+                labelPlacement="stacked"
+                type="number"
+                inputmode="numeric"
+                fill="outline"
+                min="0"
+                [value]="book.currentPage"
+                (ionChange)="setPage($event.detail.value)"
+              ></ion-input>
+              <ion-input
+                label="Total pages"
+                labelPlacement="stacked"
+                type="number"
+                inputmode="numeric"
+                fill="outline"
+                min="1"
+                placeholder="Unknown"
+                [value]="book.totalPages"
+                (ionChange)="setTotalPages($event.detail.value)"
+              ></ion-input>
+            </div>
+          </div>
+          <div class="rating">
+            <strong>Your rating</strong>
+            <div class="stars">
+              @for (n of stars; track n) {
+                <ion-button
+                  fill="clear"
+                  size="small"
+                  [attr.aria-label]="n + ' stars'"
+                  [attr.aria-pressed]="book.rating !== null && n <= book.rating"
+                  (click)="rate(n)"
+                >
+                  <ion-icon
+                    slot="icon-only"
+                    [name]="book.rating !== null && n <= book.rating ? 'star' : 'star-outline'"
+                    color="warning"
+                  ></ion-icon>
+                </ion-button>
+              }
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    } @else if (libraryLoaded()) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Add to your library</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="add-buttons">
+          @for (s of shelves; track s) {
+            <ion-button [fill]="s === 'want' ? 'solid' : 'outline'" (click)="addToShelf(s)">
+              {{ labels[s] }}
+            </ion-button>
+          }
+        </ion-card-content>
+      </ion-card>
+    }
 
-<ion-content class="ion-padding">
-  <p>{{ id() }}</p>
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>About this book</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        @switch (description().status) {
+          @case ('loading') {
+            <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            <ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text>
+          }
+          @case ('error') {
+            <p>Couldn't load the description.</p>
+            <ion-button fill="clear" size="small" (click)="loadDescription(id())"
+              >Try again</ion-button
+            >
+          }
+          @case ('done') {
+            @if (descriptionText(); as text) {
+              <p class="description">{{ text }}</p>
+            } @else {
+              <p>No description available.</p>
+            }
+          }
+        }
+      </ion-card-content>
+    </ion-card>
+    @if (book(); as book) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Notes</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-textarea
+            fill="outline"
+            placeholder="A quote, a thought, where you stopped…"
+            [autoGrow]="true"
+            [counter]="true"
+            [maxlength]="maxNoteLength"
+            [ngModel]="noteText()"
+            (ngModelChange)="noteText.set($event ?? '')"
+          ></ion-textarea>
+          <ion-button
+            expand="block"
+            fill="outline"
+            [disabled]="!noteText().trim()"
+            (click)="addNote()"
+          >
+            <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+            Add note
+          </ion-button>
+          @if (sortedNotes().length > 0) {
+            <ion-list class="notes">
+              @for (note of sortedNotes(); track note.createdAt) {
+                <ion-item>
+                  <ion-label class="ion-text-wrap">
+                    <p class="note-date">{{ note.createdAt | date: 'medium' }}</p>
+                    <h3>{{ note.text }}</h3>
+                  </ion-label>
+                  <ion-button
+                    slot="end"
+                    fill="clear"
+                    color="medium"
+                    aria-label="Delete note"
+                    (click)="deleteNote(note.createdAt)"
+                  >
+                    <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                  </ion-button>
+                </ion-item>
+              }
+            </ion-list>
+          } @else {
+            <ion-note>No notes yet.</ion-note>
+          }
+        </ion-card-content>
+      </ion-card>
+      <ion-button
+        class="remove"
+        expand="block"
+        fill="clear"
+        color="danger"
+        (click)="confirmRemove()"
+      >
+        Remove from library
+      </ion-button>
+    }
+  } @else if (libraryLoaded()) {
+    <div class="empty-state">
+      <h2>Book not found</h2>
+      <p>This book isn't in your library.</p>
+      <ion-button routerLink="/tabs/search">Search for books</ion-button>
+    </div>
+  } @else {
+    <section class="hero">
+      <ion-skeleton-text class="hero-cover" [animated]="true"></ion-skeleton-text>
+      <div class="hero-text">
+        <ion-skeleton-text [animated]="true" style="width: 80%; height: 24px"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 50%"></ion-skeleton-text>
+      </div>
+    </section>
+  }
 </ion-content>
