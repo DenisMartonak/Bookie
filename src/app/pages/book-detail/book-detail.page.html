@@ -5,6 +5,14 @@
     </ion-buttons>
     <ion-title>{{ info()?.title ?? 'Book' }}</ion-title>
   </ion-toolbar>
+  @if (!network.online()) {
+    <ion-toolbar color="warning" class="offline-toolbar">
+      <div class="offline-text" role="status">
+        <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+        Offline – changes will sync later
+      </div>
+    </ion-toolbar>
+  }
 </ion-header>
 <ion-content>
   @if (info(); as info) {
@@ -130,7 +138,13 @@
             <ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text>
           }
           @case ('error') {
-            <p>Couldn't load the description.</p>
+            <p>
+              {{
+                network.online()
+                  ? "Couldn't load the description."
+                  : "The description isn't available offline."
+              }}
+            </p>
             <ion-button fill="clear" size="small" (click)="loadDescription(id())"
               >Try again</ion-button
             >

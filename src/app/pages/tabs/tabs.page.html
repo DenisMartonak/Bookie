@@ -1,4 +1,10 @@
 <ion-tabs>
+  @if (!network.online()) {
+    <div slot="bottom" class="offline-banner" role="status">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      Offline – showing saved data
+    </div>
+  }
   <ion-tab-bar slot="bottom">
     <ion-tab-button tab="library" href="/tabs/library">
       <ion-icon aria-hidden="true" name="library"></ion-icon>

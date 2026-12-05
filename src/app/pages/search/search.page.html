@@ -55,8 +55,15 @@
     @case ('error') {
       <div class="empty-state">
         <ion-icon name="cloud-offline-outline"></ion-icon>
-        <h2>Search failed</h2>
-        <p>Check your connection and try again.</p>
+        @if (network.online()) {
+          <h2>Search failed</h2>
+          <p>Open Library didn't answer. Try again in a moment.</p>
+        } @else {
+          <h2>You're offline</h2>
+          <p>
+            You're offline and this search isn't cached. It will run again when you're back online.
+          </p>
+        }
         <ion-button (click)="retry()">
           <ion-icon slot="start" name="refresh-outline"></ion-icon>
           Retry
@@ -71,6 +78,14 @@
           <p>Try a different title or author.</p>
         </div>
       } @else {
+        @if (state().cachedAt; as cachedAt) {
+          <div class="cached">
+            <ion-chip color="warning">
+              <ion-icon name="cloud-offline-outline"></ion-icon>
+              <ion-label>Saved copy from {{ cachedAt | date: 'short' }}</ion-label>
+            </ion-chip>
+          </div>
+        }
         <ion-list>
           @for (book of state().results; track book.id) {
             <ion-item button detail="false" (click)="openBook(book)">
