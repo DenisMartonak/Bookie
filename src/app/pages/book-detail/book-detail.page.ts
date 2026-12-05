@@ -190,10 +190,8 @@ export class BookDetailPage {
     }
     const total = Math.round(Number(value));
     const totalPages = value === '' || value === null || !(total > 0) ? null : total;
-    this.save(book, {
-      totalPages,
-      currentPage: totalPages === null ? book.currentPage : Math.min(book.currentPage, totalPages),
-    });
+    const resized = { ...book, totalPages };
+    this.save(book, { totalPages, ...applyProgress(resized, book.currentPage, Date.now()) });
   }
 
   rate(stars: number): void {
