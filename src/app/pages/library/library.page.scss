@@ -27,7 +27,7 @@ ion-progress-bar {
 }
 
 .stars ion-icon {
-  color: var(--ion-color-step-300, #ccc);
+  color: var(--ion-background-color-step-300, #ccc);
   font-size: 0.85rem;
 
   &.on {

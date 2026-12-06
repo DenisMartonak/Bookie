@@ -13,7 +13,7 @@ const PLACEHOLDER = 'assets/cover-placeholder.svg';
       aspect-ratio: 2 / 3;
       border-radius: 4px;
       overflow: hidden;
-      background: var(--ion-color-step-100, #eee);
+      background: var(--ion-background-color-step-100, #eee);
     }
     img {
       width: 100%;
